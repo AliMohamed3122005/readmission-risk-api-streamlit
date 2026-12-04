@@ -10,7 +10,17 @@ from urllib.request import Request, urlopen
 import streamlit as st
 
 
-API_URL = os.environ.get("READMISSION_API_URL", "http://127.0.0.1:8000").rstrip("/")
+def api_base_url() -> str:
+    configured = os.environ.get("READMISSION_API_URL")
+    if not configured:
+        try:
+            configured = st.secrets.get("READMISSION_API_URL")
+        except st.errors.StreamlitSecretNotFoundError:
+            configured = None
+    return (configured or "http://127.0.0.1:8000").rstrip("/")
+
+
+API_URL = api_base_url()
 
 st.set_page_config(page_title="Readmission Review", page_icon="🏥", layout="wide")
 

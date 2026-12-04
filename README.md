@@ -30,28 +30,25 @@ streamlit run app/gui.py
 
 The interface calls the local API at `http://127.0.0.1:8000` by default. To use another API address, set `READMISSION_API_URL` before starting Streamlit.
 
-## Expose the site with ngrok
+## Deploy the website to the cloud
 
-Run the API and Streamlit in separate terminals. To let a remote browser reach both services, create an ngrok URL for each port:
+The API and Streamlit interface are separate services. Deploy the API on Vercel and the interface on Streamlit Community Cloud so the site does not depend on a local computer.
 
-```powershell
-ngrok http 8000
+### API on Vercel
+
+Import this repository in Vercel. Keep the root directory as `/` and select the **FastAPI** preset. Deploy, then verify that `https://YOUR-VERCEL-API-URL/health` returns `{"status":"ok","n_features":26}`.
+
+### Streamlit interface on Community Cloud
+
+Create an app from this repository, use branch `main`, and set the app file to `app/gui.py`. In the app's Secrets settings, add:
+
+```toml
+READMISSION_API_URL = "https://YOUR-VERCEL-API-URL"
 ```
 
-In another terminal, point the Streamlit server at the API's HTTPS ngrok URL, then start Streamlit:
+The interface reads this setting and sends prediction requests to the Vercel API. The app dependencies are declared in `app/requirements.txt`.
 
-```powershell
-$env:READMISSION_API_URL = "https://YOUR-API-NGROK-URL"
-streamlit run app/gui.py --server.address 0.0.0.0 --server.port 8501
-```
-
-In a third terminal, expose the Streamlit port:
-
-```powershell
-ngrok http 8501
-```
-
-Open the HTTPS URL printed for port 8501. Keep both the API and Streamlit processes running while the site is in use. This demo has no login or patient-data access controls; use synthetic data only over a public tunnel.
+This educational demo has no login or patient-data access controls. Use synthetic data only; do not submit real patient information.
 
 The supplied 26-feature artifact is stored at `models/readmission_xgboost.joblib` and loads by default. To select another compatible artifact, set `READMISSION_MODEL_PATH` before starting Uvicorn:
 
