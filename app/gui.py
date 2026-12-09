@@ -79,7 +79,10 @@ with form_col:
             "Enter additional encounter details", value=False, key="include_additional"
         )
         if not include_additional:
-            st.info("If skipped, the API fills optional fields with its preset values. These can affect the model score.")
+            st.info(
+                "When disabled, optional details use the minimum-value baseline; "
+                "category fields use the Circulatory baseline. These values can still affect the score."
+            )
 
         with st.form("patient_form"):
             left, right = st.columns(2)
@@ -172,6 +175,7 @@ if submitted:
         "number_inpatient": int(previous_admissions),
         "discharge_disposition_id": discharge_labels[discharge_label],
         "threshold": "recall60",
+        "include_additional_details": bool(include_additional),
     }
     if include_additional:
         payload.update({

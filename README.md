@@ -30,6 +30,8 @@ streamlit run app/gui.py
 
 The interface calls the local API at `http://127.0.0.1:8000` by default. To use another API address, set `READMISSION_API_URL` before starting Streamlit.
 
+The GUI's **Enter additional encounter details** checkbox sends `include_additional_details` with each prediction. When disabled, the API replaces optional fields with their minimum accepted values (numeric minima are also present in the cleaned training data); category fields use the existing `Circulatory` baseline and the medication selection is empty. This fixed baseline still affects the model score: the current model was trained on complete inputs and does not represent unknown optional values as missing. When enabled, the GUI submits the entered optional values. Older API clients that omit `include_additional_details` retain the original default-value behavior.
+
 ## Deploy the website to the cloud
 
 The API and Streamlit interface are separate services. Deploy the API on Vercel and the interface on Streamlit Community Cloud so the site does not depend on a local computer.

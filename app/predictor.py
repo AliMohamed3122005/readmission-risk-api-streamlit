@@ -78,6 +78,31 @@ DEFAULTS = {
     "primary_diagnosis": "Circulatory", "discharge_disposition_id": 1,
 }
 
+# Applied only when a caller explicitly disables optional encounter details.
+# Numeric minima match the cleaned training CSV and the API's accepted ranges.
+# Categorical inputs have no numeric minimum; use the existing Circulatory
+# baseline, and represent no selected diabetes medication with an empty list.
+OPTIONAL_MINIMUMS = {
+    "number_outpatient": 0,
+    "number_emergency": 0,
+    "num_lab_procedures": 1,
+    "num_procedures": 0,
+    "num_medications": 1,
+    "number_diagnoses": 3,
+    "numchange": 0,
+    "change": 0,
+    "diabetes_med": 0,
+    "primary_diagnosis": "Circulatory",
+    "medications": [],
+}
+
+
+def with_optional_minimums(p: dict) -> dict:
+    """Return a copy with optional details replaced by the disabled-mode baseline."""
+    result = dict(p)
+    result.update(OPTIONAL_MINIMUMS)
+    return result
+
 # Fixed score bands (approximate observed readmission rate in the data: <0.40 ~4%,
 # 0.40-0.60 ~8-12%, >0.60 ~16-28%). Scores are NOT probabilities.
 def risk_band(score: float) -> str:

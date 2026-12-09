@@ -44,6 +44,9 @@ class Patient(BaseModel):
                                    description="Model-supported medication indicators: insulin and repaglinide")
     threshold: Literal["recall60", "max_f1"] | float = Field(
         "recall60", description="'recall60' (default, catches more), 'max_f1', or a number between 0 and 1")
+    # None preserves the original request behavior for older API clients.
+    include_additional_details: bool | None = Field(
+        None, description="False uses the API's minimum-value baseline for all optional details")
 
     @field_validator("medications")
     @classmethod
@@ -92,12 +95,16 @@ def schema():
     """Dropdown options and defaults, so the GUI can build its form without hard-coding."""
     return {"dropdowns": {k: v[1] for k, v in P.ONE_HOT.items()},
             "medications": P.MODEL_MEDICATIONS, "defaults": P.DEFAULTS,
+            "optional_minimums": P.OPTIONAL_MINIMUMS,
             "thresholds": P.THRESHOLDS, "request_schema": "see /docs"}
 
 
 @app.post("/predict", response_model=Prediction)
 def predict(patient: Patient):
     p = patient.model_dump()
+    if p["include_additional_details"] is False:
+        # Ignore optional values supplied alongside an explicit disabled flag.
+        p = P.with_optional_minimums(p)
     row = P.build_row(p)
     score = P.score_row(row)
     thr, name = P.resolve_threshold(p["threshold"])
