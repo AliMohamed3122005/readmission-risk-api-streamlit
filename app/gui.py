@@ -78,12 +78,6 @@ with form_col:
         include_additional = st.checkbox(
             "Enter additional encounter details", value=False, key="include_additional"
         )
-        if not include_additional:
-            st.info(
-                "When disabled, optional details use the minimum-value baseline; "
-                "category fields use the Circulatory baseline. These values can still affect the score."
-            )
-
         with st.form("patient_form"):
             left, right = st.columns(2)
 
@@ -162,10 +156,6 @@ with guide_col:
         st.markdown("**What the result includes**")
         st.markdown("- Model score\n- Risk band\n- Review-threshold status")
         st.divider()
-        st.caption(
-            "Use clinical judgment. This project is an educational demonstration, "
-            "not a validated clinical decision system."
-        )
 
 
 if submitted:
