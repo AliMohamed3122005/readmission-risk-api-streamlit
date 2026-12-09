@@ -46,7 +46,7 @@ class Patient(BaseModel):
         "recall60", description="'recall60' (default, catches more), 'max_f1', or a number between 0 and 1")
     # None preserves the original request behavior for older API clients.
     include_additional_details: bool | None = Field(
-        None, description="False uses the API's minimum-value baseline for all optional details")
+        None, description="False uses minimum values; true uses submitted optional details; omitted preserves legacy defaults")
 
     @field_validator("medications")
     @classmethod
